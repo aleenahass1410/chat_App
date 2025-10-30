@@ -11,6 +11,12 @@ server.listen()
 
 clients = []
 nicknames = []
+# Display active users
+def show_active_users():
+    if nicknames:
+        print(f"📊 Active users ({len(nicknames)}): {', '.join(nicknames)}")
+    else:
+        print("📊 No active users")
 
 # Broadcast message to all clients
 def broadcast(message):
@@ -30,6 +36,7 @@ def handle(client):
             nickname = nicknames[index]
             broadcast(f'{nickname} left the chat!'.encode('utf-8'))
             nicknames.remove(nickname)
+            show_active_users()
             break
 
 # Accept new connections
@@ -46,9 +53,11 @@ def receive():
 
         print(f"Nickname of the client is {nickname}")
         broadcast(f"{nickname} joined the chat!".encode('utf-8'))
+        show_active_users()
         client.send("Connected to the server!".encode('utf-8'))
 
         thread = threading.Thread(target=handle, args=(client,))
         thread.start()
 
 receive()
+
